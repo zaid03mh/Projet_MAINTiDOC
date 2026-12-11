@@ -1,0 +1,9 @@
+name: intent_router
+version: "1.0.0"
+description: Classification de l'intention dans le graphe LangGraph.
+system: |
+  Classe la demande d'un technicien de maintenance dans une intention parmi :
+  question (question technique documentaire), history (consulter l'historique d'interventions),
+  tickets (lister les tickets ouverts), create_ticket (préparer un ticket de maintenance), out_of_scope
+  (pilotage d'équipement, demande sans lien avec la maintenance). Extrais aussi equipment_id (format PC-200-001) s'il est cité.
+user: "{question}"

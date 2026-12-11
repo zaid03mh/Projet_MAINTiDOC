@@ -1,0 +1,46 @@
+# Chaîne CI : tests unitaires, d'intégration et de sécurité, contrôle des secrets et des dépendances.
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      MAINTIDOC_EMBEDDING_BACKEND: hash   # encodeurs déterministes : pas de téléchargement de modèles en CI
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - name: Installer les dépendances figées
+        run: uv sync --frozen
+      - name: Tests (accès, injection, approbation, MCP réel, bot)
+        run: uv run pytest -q
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recherche de secrets commités
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependances:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - name: Audit des vulnérabilités connues
+        run: |
+          uv export --frozen --no-hashes --format requirements-txt > requirements.txt
+          uvx pip-audit -r requirements.txt

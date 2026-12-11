@@ -1,0 +1,50 @@
+{
+ "dense_seul": {
+  "ndcg@5": 0.8723,
+  "mrr@10": 0.8394,
+  "recall@5": 0.9802,
+  "reponse_correcte": 0.8762,
+  "latency_ms": 89.8247
+ },
+ "sans_reranker": {
+  "ndcg@5": 0.9445,
+  "mrr@10": 0.9259,
+  "recall@5": 1.0,
+  "reponse_correcte": 0.8861,
+  "latency_ms": 0.0038
+ },
+ "reranker_initial": {
+  "ndcg@5": 0.9677,
+  "mrr@10": 0.9592,
+  "recall@5": 0.995,
+  "reponse_correcte": 0.9703,
+  "latency_ms": 755.6317
+ },
+ "reranker_adapte": {
+  "ndcg@5": 1.0,
+  "mrr@10": 1.0,
+  "recall@5": 1.0,
+  "reponse_correcte": 1.0,
+  "latency_ms": 749.8737
+ },
+ "_meta": {
+  "questions_test": 202,
+  "documents_test": [
+   "GD-CA-110",
+   "GD-PC-300",
+   "MU-CA-110-v3",
+   "MU-PC-300-v3",
+   "NR-CA-110",
+   "NR-PC-300",
+   "PM-CA-110",
+   "PM-PC-300",
+   "SE-CA-110",
+   "SE-PC-300"
+  ],
+  "split": "par document ; test = modèles tenus à l'écart ['CA-110', 'PC-300']",
+  "recall@20_candidats_hybrides": 1.0,
+  "embedding": "BAAI/bge-m3",
+  "reranker_base": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "reranker_adapte_version": "1.0.0+907083452607"
+ }
+}

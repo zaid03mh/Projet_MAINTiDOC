@@ -1,0 +1,64 @@
+[project]
+name = "maintidoc"
+version = "1.0.0"
+description = "MAINTiDOC - assistant documentaire multimodal et agentique pour techniciens de maintenance"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "aiogram>=3.13",
+    "fastapi>=0.115",
+    "httpx",
+    "langchain>=1.0",
+    "langchain-mcp-adapters",
+    "langchain-openai",
+    "langgraph>=1.0",
+    "langgraph-checkpoint-sqlite",
+    "mcp[cli]>=1.20",
+    "minio",
+    "numpy",
+    "pillow",
+    "prometheus-client",
+    "psutil",
+    "psycopg[binary]",
+    "pydantic>=2.8",
+    "pydantic-settings",
+    "pymupdf",
+    "python-dotenv",
+    "python-multipart",
+    "pyyaml",
+    "qdrant-client>=1.12",
+    "rapidocr-onnxruntime",
+    "sentence-transformers>=3.0",
+    "sqlalchemy>=2.0",
+    "streamlit",
+    "torch",
+    "uvicorn[standard]",
+]
+
+[project.optional-dependencies]
+mlops = ["mlflow-skinny", "alembic", "datasets", "accelerate"]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+asyncio_mode = "auto"
+markers = ["slow: tests qui chargent de vrais modèles"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["maintidoc"]
+
+# Image Docker Linux : torch CPU (évite ~3 Go de bibliothèques CUDA) ; Windows/macOS : index PyPI par défaut
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

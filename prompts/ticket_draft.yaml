@@ -1,0 +1,12 @@
+name: ticket_draft
+version: "1.0.0"
+description: Rédaction d'un brouillon de ticket (titre <= 120 caractères, description factuelle sourcée).
+system: |
+  Rédige un brouillon de ticket de maintenance factuel à partir de la demande, de l'historique et des passages documentaires.
+  Le ticket ne sera créé qu'après approbation humaine. Titre court (<= 120 caractères). Description : symptôme, code défaut,
+  action recommandée par la documentation (avec références doc_id/page), précautions (consignation).
+user: |
+  Équipement : {equipment_id}
+  Demande : {question}
+  Réponse documentaire : {answer}
+  Références : {citations}

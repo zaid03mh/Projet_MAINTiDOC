@@ -1,0 +1,127 @@
+# MAINTiDOC - déploiement Docker Compose (L4.3). Secrets : fichier .env (généré par scripts/bootstrap_secrets.py, hors Git).
+# Démarrage : docker compose --profile init run --rm ingest   puis   docker compose up -d
+# Profils optionnels : bot (Telegram), gpu (vLLM + Qwen2.5-VL-7B), mlops (MLflow), monitoring (Prometheus + Grafana)
+
+x-app: &app
+  build: { context: ., dockerfile: docker/Dockerfile }
+  image: maintidoc:1.0.0
+  env_file: .env
+  environment: &app-env
+    MAINTIDOC_QDRANT_URL: http://qdrant:6333
+    MAINTIDOC_DATABASE_URL: postgresql+psycopg://maintidoc:${POSTGRES_PASSWORD:?à définir dans .env}@postgres:5432/maintidoc
+    MAINTIDOC_STORAGE_BACKEND: minio
+    MAINTIDOC_MINIO_ENDPOINT: minio:9000
+    MAINTIDOC_MCP_URL: http://mcp:23001/mcp
+    MAINTIDOC_MCP_HOST: 0.0.0.0
+    MAINTIDOC_API_URL: http://api:8000
+    MAINTIDOC_DATA_DIR: /app/data
+  volumes:
+    - app-data:/app/data
+    - hf-models:/models
+    - ./models:/app/models:ro
+  restart: unless-stopped
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    volumes: [qdrant-data:/qdrant/storage]
+    ports: ["127.0.0.1:6333:6333"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: maintidoc
+      POSTGRES_DB: maintidoc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maintidoc -d maintidoc"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: maintidoc
+      MINIO_ROOT_PASSWORD: ${MAINTIDOC_MINIO_SECRET_KEY:?à définir dans .env}
+    volumes: [minio-data:/data]
+    ports: ["127.0.0.1:9001:9001"]
+    restart: unless-stopped
+
+  ingest:  # job ponctuel : génération du corpus de démonstration + ingestion
+    <<: *app
+    profiles: ["init"]
+    restart: "no"
+    command: ["sh", "-c", "python -m maintidoc.demo.corpus && python -m maintidoc.ingestion.pipeline"]
+    depends_on:
+      qdrant: { condition: service_started }
+      postgres: { condition: service_healthy }
+      minio: { condition: service_started }
+
+  mcp:
+    <<: *app
+    command: ["python", "-m", "maintidoc.mcp_server.server"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command: ["uvicorn", "maintidoc.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [qdrant, mcp, minio]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/health"]
+      interval: 15s
+      start_period: 180s
+
+  ui:
+    <<: *app
+    command: ["streamlit", "run", "maintidoc/ui/streamlit_app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      MAINTIDOC_API_URL: http://api:8000
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+
+  bot:
+    <<: *app
+    profiles: ["bot"]
+    command: ["python", "-m", "maintidoc.bot.telegram_bot"]
+    depends_on: [api]
+
+  vllm:  # VLM Qwen2.5-VL-7B-Instruct (poids ouverts) servi en API compatible OpenAI - nécessite un GPU NVIDIA
+    profiles: ["gpu"]
+    image: vllm/vllm-openai:v0.10.1
+    command: ["--model", "Qwen/Qwen2.5-VL-7B-Instruct", "--max-model-len", "16384", "--port", "8001", "--limit-mm-per-prompt", "{\"image\": 2}"]
+    volumes: [hf-models:/root/.cache/huggingface]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+
+  mlflow:
+    profiles: ["mlops"]
+    image: ghcr.io/mlflow/mlflow:v3.1.1
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--default-artifact-root", "/mlflow/artifacts"]
+    volumes: [mlflow-data:/mlflow]
+    ports: ["127.0.0.1:5000:5000"]
+
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v3.5.0
+    volumes: [./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?à définir dans .env}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes: { app-data: {}, hf-models: {}, qdrant-data: {}, pg-data: {}, minio-data: {}, mlflow-data: {} }

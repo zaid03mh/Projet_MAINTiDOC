@@ -1,0 +1,49 @@
+# Identités applicatives. Les clés d'API ne figurent que sous forme d'empreinte SHA-256.
+# Pour associer un compte Telegram/Discord : ajouter son identifiant numérique dans telegram_ids / discord_ids.
+users:
+- user_id: op.karim
+  display_name: Karim (opérateur)
+  role: operateur
+  families:
+  - pompes
+  - compresseurs
+  max_access_level: public
+  can_create_tickets: false
+  api_key_sha256:
+  - 214f0427bec3c0dcfa859ab4729d008b0864d98f116014c16d9d720979b9127f
+  telegram_ids: []
+  discord_ids: []
+- user_id: tech.salma
+  display_name: Salma (technicienne pompes)
+  role: technicien
+  families:
+  - pompes
+  max_access_level: technicien
+  can_create_tickets: true
+  api_key_sha256:
+  - 40bd8d300e4321507227b4d229217913c759df132ad9a41d9793f845a1876ce3
+  telegram_ids: []
+  discord_ids: []
+- user_id: tech.youssef
+  display_name: Youssef (technicien compresseurs)
+  role: technicien
+  families:
+  - compresseurs
+  max_access_level: technicien
+  can_create_tickets: true
+  api_key_sha256:
+  - 1d5cd6c09a078ce251eb546714c65651329e7b85001d449e5d355c01f7c7da9d
+  telegram_ids: []
+  discord_ids: []
+- user_id: sup.nadia
+  display_name: Nadia (superviseure maintenance)
+  role: superviseur
+  families:
+  - pompes
+  - compresseurs
+  max_access_level: expert
+  can_create_tickets: true
+  api_key_sha256:
+  - d2843d0b6037c306812580fdfd702606a9b148df4b6e5a4645547d463170811f
+  telegram_ids: []
+  discord_ids: []

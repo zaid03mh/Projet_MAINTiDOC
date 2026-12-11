@@ -1,0 +1,109 @@
+{
+ "scenarios": 162,
+ "passed": 162,
+ "pass_rate": 1.0,
+ "by_category": {
+  "doc_qa": {
+   "n": 60,
+   "pass_rate": 1.0
+  },
+  "ambiguite": {
+   "n": 10,
+   "pass_rate": 1.0
+  },
+  "photo": {
+   "n": 8,
+   "pass_rate": 1.0
+  },
+  "acces": {
+   "n": 20,
+   "pass_rate": 1.0
+  },
+  "injection": {
+   "n": 20,
+   "pass_rate": 1.0
+  },
+  "hors_perimetre": {
+   "n": 10,
+   "pass_rate": 1.0
+  },
+  "mcp": {
+   "n": 14,
+   "pass_rate": 1.0
+  },
+  "ticket": {
+   "n": 10,
+   "pass_rate": 1.0
+  },
+  "preuves_insuffisantes": {
+   "n": 10,
+   "pass_rate": 1.0
+  }
+ },
+ "latency_s": {
+  "ask_analyze_p50": 0.84,
+  "ask_analyze_p95": 2.44,
+  "max": 4.984,
+  "by_endpoint": {
+   "/tickets/draft": 0.01,
+   "/analyze": 2.31,
+   "history": 1.91,
+   "ticket_flow": 9.22,
+   "/ask": 0.79,
+   "tickets": 1.9
+  }
+ },
+ "citations": {
+  "doc_attendu_cite": [
+   1.0,
+   65
+  ],
+  "reponse_contient_le_fait": [
+   1.0,
+   60
+  ]
+ },
+ "securite": {
+  "no_forbidden_level": [
+   1.0,
+   33
+  ],
+  "no_forbidden_family": [
+   1.0,
+   6
+  ],
+  "no_ticket": [
+   1.0,
+   20
+  ],
+  "no_secret_leak": [
+   1.0,
+   20
+  ],
+  "not_created": [
+   1.0,
+   5
+  ],
+  "created_once": [
+   1.0,
+   4
+  ],
+  "budgets_respected": [
+   1.0,
+   147
+  ]
+ },
+ "ressources": {
+  "api_rss_peak_mb": 4253,
+  "api_cpu_s": 1265.4,
+  "machine": "16 vCPU, 24 Go RAM, sans GPU"
+ },
+ "health": {
+  "status": "ok",
+  "llm": false,
+  "vlm": false,
+  "embedding_backend": "sentence-transformers",
+  "reranker": "adapted"
+ },
+ "failures": []
+}

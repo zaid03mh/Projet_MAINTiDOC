@@ -1,0 +1,58 @@
+{
+ "train": {
+  "questions": 351,
+  "triplets": 467,
+  "facts": 113,
+  "documents": [
+   "GD-CA-75",
+   "GD-PC-100",
+   "GD-PC-200",
+   "MU-CA-50-v3",
+   "MU-CA-75-v3",
+   "MU-PC-100-v3",
+   "MU-PC-200-v3",
+   "NR-CA-50",
+   "NR-CA-75",
+   "NR-PC-200",
+   "PM-CA-50",
+   "PM-CA-75",
+   "PM-PC-100",
+   "PM-PC-200",
+   "PR-LOTO-COMPRESSEURS",
+   "SE-CA-75",
+   "SE-PC-100",
+   "SE-PC-200"
+  ]
+ },
+ "val": {
+  "questions": 73,
+  "triplets": 70,
+  "facts": 25,
+  "documents": [
+   "GD-CA-50",
+   "NR-PC-100",
+   "PR-LOTO-POMPES",
+   "SE-CA-50"
+  ]
+ },
+ "test": {
+  "questions": 202,
+  "triplets": 226,
+  "facts": 64,
+  "documents": [
+   "GD-CA-110",
+   "GD-PC-300",
+   "MU-CA-110-v3",
+   "MU-PC-300-v3",
+   "NR-CA-110",
+   "NR-PC-300",
+   "PM-CA-110",
+   "PM-PC-300",
+   "SE-CA-110",
+   "SE-PC-300"
+  ]
+ },
+ "total_triplets": 763,
+ "split_strategy": "par document ; test = modèles tenus à l'écart ['CA-110', 'PC-300']",
+ "facts_dropped_unverifiable": []
+}

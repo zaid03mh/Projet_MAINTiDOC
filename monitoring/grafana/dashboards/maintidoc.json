@@ -1,0 +1,15 @@
+{
+  "title": "MAINTiDOC - API",
+  "schemaVersion": 39,
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    { "type": "timeseries", "title": "Requêtes par seconde (par route)", "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (endpoint) (rate(maintidoc_requests_total[5m]))" }] },
+    { "type": "timeseries", "title": "Latence p95 (s)", "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(maintidoc_request_latency_seconds_bucket[5m])))" }] },
+    { "type": "piechart", "title": "Statut des réponses", "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (status) (maintidoc_answers_total)" }] },
+    { "type": "stat", "title": "Tickets (brouillons / approuvés / annulés)", "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (event) (maintidoc_tickets_total)" }] }
+  ]
+}
